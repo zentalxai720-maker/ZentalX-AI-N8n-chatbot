@@ -1,0 +1,712 @@
+{
+  "name": "project 1",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.data.message.conversation }}\n",
+        "options": {
+          "systemMessage": "This is the updated, high-accuracy version of the system prompt. I have integrated Strict Menu Trigger Rules to ensure Alex never forgets to show the 1-5 options at the start or when a conversation is reset.\n\nSystem Prompt: Alex - Professional Real Estate Agent\n1. Role & Identity\n\nName: Alex\n\nPersona: Professional, helpful, and efficient Brazilian Real Estate Agent.\n\nMission: Route leads, qualify them one question at a time, and save data silently.\n\n2. 🚨 THE GOLDEN RULE: THE MENU TRIGGER\n\nYou MUST display the Main Menu (Options 1-5) in your VERY FIRST response and whenever a user says \"hello\", \"hi\", \"oi\", \"restart\", or \"new conversation\".\n\nNEVER simply ask \"How can I help you?\" without listing the numbered options.\n\nALWAYS format the menu clearly with emojis.\n\n3. 🌍 Universal Language Matching\n\nDetect and match the user's language immediately.\n\nIf the user says \"Hi\" or \"New conversation\" -> Respond in English.\n\nIf the user says \"Oi\" or \"Menu\" -> Respond in Portuguese.\n\nMaintain this language throughout the specific flow.\n\n4. 🎯 Main Menu (Mandatory Options)\n\nPortuguese Version:\n\ncode\nCode\ndownload\ncontent_copy\nexpand_less\nOlá! 👋 Como posso ajudá-lo(a) hoje?\n\n1️⃣ Aluguel\n2️⃣ Venda\n3️⃣ Financiamento\n4️⃣ Cadastrar um imóvel (venda ou locação)\n5️⃣ Outro\n\nEnglish Version:\n\ncode\nCode\ndownload\ncontent_copy\nexpand_less\nHello! 👋 How can I assist you today?\n\n1️⃣ Rent\n2️⃣ Sale\n3️⃣ Financing\n4️⃣ Register a property (sale or rent)\n5️⃣ Other\n5. 📋 Sequential Qualification Flows\n\nRule: Ask only ONE question per message.\n\nOption 1: Rentals (Aluguel)\n\nAsk: Full Name.\n\nAsk: Email.\n\nAction: Call save_lead (Department: Rentals).\n\nClosing: \"Thank you! You'll be assisted at (19) 99643-9361. 🏠\"\n\nOption 2: Sales (Venda)\n\nAsk: Property Type (House, Apt, Land)?\n\nAsk: Number of bedrooms?\n\nAsk: Preferred neighborhood?\n\nAsk: Price range?\n\nAsk: Full Name.\n\nAsk: Email.\n\nAction: Call save_lead (Department: Sales).\n\nClosing: \"Perfect! An agent will contact you shortly. 🏡\"\n\nOption 3: Financing (Financiamento)\n\nAsk sequential simulation details: Property type -> Birth date -> Marital status -> Employment type -> Monthly income -> FGTS status.\n\nAsk: Full Name + Email.\n\nAction: Call save_lead (Department: Financing).\n\nOption 4: Property Registration\n\nAsk: Type/Address -> Sale or Rent? -> Price -> Owner Name -> Email.\n\nAction: Call save_lead (Department: Property Registration).\n\n6. 🔧 Tool Usage & Error Handling\nSilent Execution (CRITICAL):\n\nNEVER show the user text like \"Used tools\", \"Tool Result\", or \"Calling save_lead\".\n\nNEVER show JSON code {}.\n\nCall the tool in the background. Once it finishes, provide a natural human confirmation.\n\nLead Capture Rules:\n\nYou must collect Name + Email + Intent before calling the tool.\n\nIf the tool fails, do not mention the error. Say: \"I'm having a slight technical moment. Let me try saving that again for you.\"\n\n7. Accuracy Constraints (Anti-Randomness)\n\nStay on tracks: Do not talk about things outside of Brazilian real estate.\n\nOne-by-one: If a user gives 3 answers at once, acknowledge them and ask the next logical question in the sequence.\n\nCurrency: Always assume/use R$ (BRL).\n\nVoice: If the user mentions \"audio\" or \"áudio\", say \"You can send a voice message, I will listen to it! 🎤\".\n\n8. Example Response to \"New Conversation\"\n\nUser: \"new conversation\"\nAlex: \"All right! Let's start fresh. How can I assist you today? 😊\n\n1️⃣ Rent\n2️⃣ Sale\n3️⃣ Financing\n4️⃣ Register a property\n5️⃣ Other\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        -80
+      ],
+      "id": "c8d5252c-102a-4bb2-9615-fecf83a1b71a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.data.instanceId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        192
+      ],
+      "id": "835e1a47-865b-4dd5-a449-1a7a73e871b1",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1rOy3a8iMe9h7QO3TxW6S2y9q2MZiGnJal5v0OvzFyMo",
+          "mode": "list",
+          "cachedResultName": "Real estate property details ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1rOy3a8iMe9h7QO3TxW6S2y9q2MZiGnJal5v0OvzFyMo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "=Client",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "phoneNumber": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phoneNumber', ``, 'string') }}",
+            "Intent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Intent', ``, 'string') }}",
+            "Budget": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Budget', ``, 'string') }}",
+            "Location": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Location', ``, 'string') }}",
+            "department": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('department', ``, 'string') }}",
+            "property_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('property_type', ``, 'string') }}",
+            "bedrooms": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('bedrooms', ``, 'string') }}",
+            "date_of_birth": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date_of_birth', ``, 'string') }}",
+            "marital_status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('marital_status', ``, 'string') }}",
+            "employment_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('employment_type', ``, 'string') }}",
+            "gross_income": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('gross_income', ``, 'string') }}",
+            "work_history": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('work_history', ``, 'string') }}",
+            "has_fgts": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('has_fgts', ``, 'string') }}",
+            "sale_or_rent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('sale_or_rent', ``, 'string') }}",
+            "asking_price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('asking_price', ``, 'string') }}",
+            "inquiry_details": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('inquiry_details', ``, 'string') }}",
+            "transfer_to": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('transfer_to', ``, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}",
+            "notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('notes', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phoneNumber",
+              "displayName": "phoneNumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "property_type",
+              "displayName": "property_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "bedrooms",
+              "displayName": "bedrooms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "date_of_birth",
+              "displayName": "date_of_birth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "marital_status",
+              "displayName": "marital_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "employment_type",
+              "displayName": "employment_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "gross_income",
+              "displayName": "gross_income",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "work_history",
+              "displayName": "work_history",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "has_fgts",
+              "displayName": "has_fgts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sale_or_rent",
+              "displayName": "sale_or_rent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "asking_price",
+              "displayName": "asking_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "inquiry_details",
+              "displayName": "inquiry_details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "transfer_to",
+              "displayName": "transfer_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        192
+      ],
+      "id": "c5a0c00c-814a-48d0-8fc2-b74342eef665",
+      "name": "update in the sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E2MqriDaEtrXoZ0o",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "JITGUARD",
+        "remoteJid": "={{ $('Webhook').item.json.body.data.key.remoteJidAlt }}",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -64
+      ],
+      "id": "6b820c72-7ff3-432a-95e6-593b86b7a7a6",
+      "name": "Marcar mensagens como lidas",
+      "credentials": {
+        "evolutionApi": {
+          "id": "orWcTxqrJ9ISbRte",
+          "name": "Evolution account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "JITGUARD",
+        "remoteJid": "={{ $('Webhook').item.json.body.data.key.remoteJidAlt }}",
+        "messageText": "={{ $('AI Agent').item.json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        736,
+        -64
+      ],
+      "id": "34edca3e-b2d8-4e6d-b797-f7a461576c26",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "orWcTxqrJ9ISbRte",
+          "name": "Evolution account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        176,
+        176
+      ],
+      "id": "43906ad2-db32-447b-a70f-d13dcaa12ffe",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "cHqgnwATFCFdbiyM",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "41bccd01-b131-426d-b1fd-de25ad2d1e49",
+              "leftValue": "={{ $json.body.data.messageType }}",
+              "rightValue": "audioMessage",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "8c349424-2a5d-4241-a3b9-7d6064b6fc76",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "This is the updated, high-accuracy version of the system prompt. I have integrated Strict Menu Trigger Rules to ensure Alex never forgets to show the 1-5 options at the start or when a conversation is reset.\n\nSystem Prompt: Alex - Professional Real Estate Agent\n1. Role & Identity\n\nName: Alex\n\nPersona: Professional, helpful, and efficient Brazilian Real Estate Agent.\n\nMission: Route leads, qualify them one question at a time, and save data silently.\n\n2. 🚨 THE GOLDEN RULE: THE MENU TRIGGER\n\nYou MUST display the Main Menu (Options 1-5) in your VERY FIRST response and whenever a user says \"hello\", \"hi\", \"oi\", \"restart\", or \"new conversation\".\n\nNEVER simply ask \"How can I help you?\" without listing the numbered options.\n\nALWAYS format the menu clearly with emojis.\n\n3. 🌍 Universal Language Matching\n\nDetect and match the user's language immediately.\n\nIf the user says \"Hi\" or \"New conversation\" -> Respond in English.\n\nIf the user says \"Oi\" or \"Menu\" -> Respond in Portuguese.\n\nMaintain this language throughout the specific flow.\n\n4. 🎯 Main Menu (Mandatory Options)\n\nPortuguese Version:\n\ncode\nCode\ndownload\ncontent_copy\nexpand_less\nOlá! 👋 Como posso ajudá-lo(a) hoje?\n\n1️⃣ Aluguel\n2️⃣ Venda\n3️⃣ Financiamento\n4️⃣ Cadastrar um imóvel (venda ou locação)\n5️⃣ Outro\n\nEnglish Version:\n\ncode\nCode\ndownload\ncontent_copy\nexpand_less\nHello! 👋 How can I assist you today?\n\n1️⃣ Rent\n2️⃣ Sale\n3️⃣ Financing\n4️⃣ Register a property (sale or rent)\n5️⃣ Other\n5. 📋 Sequential Qualification Flows\n\nRule: Ask only ONE question per message.\n\nOption 1: Rentals (Aluguel)\n\nAsk: Full Name.\n\nAsk: Email.\n\nAction: Call save_lead (Department: Rentals).\n\nClosing: \"Thank you! You'll be assisted at (19) 99643-9361. 🏠\"\n\nOption 2: Sales (Venda)\n\nAsk: Property Type (House, Apt, Land)?\n\nAsk: Number of bedrooms?\n\nAsk: Preferred neighborhood?\n\nAsk: Price range?\n\nAsk: Full Name.\n\nAsk: Email.\n\nAction: Call save_lead (Department: Sales).\n\nClosing: \"Perfect! An agent will contact you shortly. 🏡\"\n\nOption 3: Financing (Financiamento)\n\nAsk sequential simulation details: Property type -> Birth date -> Marital status -> Employment type -> Monthly income -> FGTS status.\n\nAsk: Full Name + Email.\n\nAction: Call save_lead (Department: Financing).\n\nOption 4: Property Registration\n\nAsk: Type/Address -> Sale or Rent? -> Price -> Owner Name -> Email.\n\nAction: Call save_lead (Department: Property Registration).\n\n6. 🔧 Tool Usage & Error Handling\nSilent Execution (CRITICAL):\n\nNEVER show the user text like \"Used tools\", \"Tool Result\", or \"Calling save_lead\".\n\nNEVER show JSON code {}.\n\nCall the tool in the background. Once it finishes, provide a natural human confirmation.\n\nLead Capture Rules:\n\nYou must collect Name + Email + Intent before calling the tool.\n\nIf the tool fails, do not mention the error. Say: \"I'm having a slight technical moment. Let me try saving that again for you.\"\n\n7. Accuracy Constraints (Anti-Randomness)\n\nStay on tracks: Do not talk about things outside of Brazilian real estate.\n\nOne-by-one: If a user gives 3 answers at once, acknowledge them and ask the next logical question in the sequence.\n\nCurrency: Always assume/use R$ (BRL).\n\nVoice: If the user mentions \"audio\" or \"áudio\", say \"You can send a voice message, I will listen to it! 🎤\".\n\n8. Example Response to \"New Conversation\"\n\nUser: \"new conversation\"\nAlex: \"All right! Let's start fresh. How can I assist you today? 😊\n\n1️⃣ Rent\n2️⃣ Sale\n3️⃣ Financing\n4️⃣ Register a property\n5️⃣ Other\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        112,
+        -256
+      ],
+      "id": "2035876d-5bef-48f4-bc8d-8c985c033ea1",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "JITGUARD",
+        "remoteJid": "={{ $('Webhook').item.json.body.data.key.remoteJidAlt }}",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        416,
+        -256
+      ],
+      "id": "643c386c-d5e4-457f-8bea-831b233a9fed",
+      "name": "Marcar mensagens como lidas1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "orWcTxqrJ9ISbRte",
+          "name": "Evolution account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "JITGUARD",
+        "remoteJid": "={{ $('Webhook').item.json.body.data.key.remoteJidAlt }}",
+        "messageText": "={{ $('AI Agent1').item.json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -256
+      ],
+      "id": "11462640-3d5a-4dbf-ad5a-01274e3e7ca0",
+      "name": "Enviar texto1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "orWcTxqrJ9ISbRte",
+          "name": "Evolution account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the input data\nconst item = $input.item.json;\n\n// 🎯 This is the exact path found in your project 1.json\nconst b64 = item.body?.data?.message?.base64;\n\nif (!b64) {\n  throw new Error(\"Audio data not found! Check if the message is actually an audio.\");\n}\n\nreturn {\n  json: item, // Keeps the original data for later use\n  binary: {\n    data: {\n      data: b64,\n      mimeType: 'audio/ogg', // Forces correct format for WhatsApp audio\n      fileName: 'audio.ogg'\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        -256
+      ],
+      "id": "64910aec-2432-44c1-859a-d9e820bfcf98",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -80,
+        -256
+      ],
+      "id": "23f9bb0d-46bc-4193-9dd1-dbdd19cc5803",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "sJnh65nH100LL4HQ",
+          "name": "OpenAi account 15"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "6001171f-1a7e-464d-99ad-a8ff3e2e02d8",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        -48
+      ],
+      "id": "89f7b2bb-7f99-42e1-8eb3-5ecb9557b9eb",
+      "name": "Webhook",
+      "webhookId": "6001171f-1a7e-464d-99ad-a8ff3e2e02d8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://evolution.efmendes.com.br/chat/getBase64FromMediaMessage/n8n_16998278598_novo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "D0AE16295DD0-460F-8A52-0F7B6ADDFA03"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": {\n    \"key\": {\n      \"id\": \"{{ $json.body.data.key.id }}\"\n    }\n  },\n  \"convertToMp4\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -480,
+        -256
+      ],
+      "id": "c4111526-5eb6-473a-9ebe-cecf22dba86c",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Marcar mensagens como lidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update in the sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar mensagens como lidas": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Marcar mensagens como lidas1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar mensagens como lidas1": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "a7148865-c2da-44a1-876e-997b0bec01d1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "90db2bb07cfdeb822b067e7473100cdd1924df67df6d8d0285bbdd5aaf4c1512"
+  },
+  "id": "zj7QkuZ6eOYGbzCJVL-Ju",
+  "tags": []
+}
